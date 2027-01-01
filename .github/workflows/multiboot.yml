@@ -67,7 +67,7 @@ permissions:
 
 concurrency:
   group: multiboot-${{ github.ref }}-${{ inputs.os }}-${{ inputs.page_size }}-${{ inputs.ram }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   multiboot:
