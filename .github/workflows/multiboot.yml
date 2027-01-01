@@ -361,6 +361,13 @@ jobs:
           print("Updated ESP unixnu.toml with HyperOS and Fastboot actions")
           PY
 
+      - name: prepare macOS install root policies
+        if: inputs.build_root_storage && inputs.os == 'macos'
+        working-directory: UniXNU
+        env:
+          UNIXNU_ROOT: ${{ github.workspace }}/UniXNU
+        run: python3 ../device/scripts/prepare-macos-install.py
+
       - name: build root storage
         if: inputs.build_root_storage && inputs.os == 'macos'
         working-directory: UniXNU
@@ -390,6 +397,7 @@ jobs:
           key: ${{ steps.seed-key.outputs.key }}-${{ inputs.os }}-${{ inputs.page_size }}-multiboot-${{ inputs.data_size_gib }}g
 
       - name: multiboot UEFI and selector
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: multiboot-uefi-${{ inputs.os }}-${{ inputs.page_size }}-${{ inputs.ram }}
@@ -398,6 +406,7 @@ jobs:
           path: multiboot-uefi/
 
       - name: ESP bundle
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: esp-bundle-${{ inputs.os }}-${{ inputs.page_size }}-${{ inputs.ram }}
