@@ -1,0 +1,40 @@
+name: auto retry multiboot
+
+# 目的：让 GitHub 自己定时补投构建，不再依赖本地 Mac 一直开机。
+# 规则：只要仓库里还有任何一单 multiboot 在排队或运行，就跳过，绝不重复投。
+
+on:
+  schedule:
+    - cron: '*/20 * * * *'   # 每 20 分钟检查一次
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  retry:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 没有在跑/排队的就投一单
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          active=$(curl -s -H "Authorization: Bearer $TOKEN" \
+            "https://api.github.com/repos/$REPO/actions/workflows/multiboot.yml/runs?per_page=10" \
+            | python3 -c "import json,sys;d=json.load(sys.stdin);print(sum(1 for r in d.get('workflow_runs',[]) if r.get('status') in ('queued','in_progress','waiting','requested','pending')))")
+          echo "在跑/排队的单数: $active"
+          if [ "$active" -gt 0 ]; then
+            echo "已有构建在进行，本轮跳过"
+            exit 0
+          fi
+          code=$(curl -s -o /tmp/resp -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPO/actions/workflows/multiboot.yml/dispatches" \
+            -d '{"ref":"main","inputs":{"runner":"macos-26","os":"macos","page_size":"16k","ram":"12gb","macos_part_label":"unixnu","data_size_gib":"290","menu_timeout":"8","build_root_storage":"true","init_data":"true"}}')
+          echo "dispatch HTTP $code"
+          cat /tmp/resp || true
+          [ "$code" = "204" ]

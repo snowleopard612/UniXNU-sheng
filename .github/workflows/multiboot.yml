@@ -401,7 +401,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: multiboot-uefi-${{ inputs.os }}-${{ inputs.page_size }}-${{ inputs.ram }}
-          retention-days: 1
+          retention-days: 7
           if-no-files-found: error
           path: multiboot-uefi/
 
@@ -410,7 +410,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: esp-bundle-${{ inputs.os }}-${{ inputs.page_size }}-${{ inputs.ram }}
-          retention-days: 1
+          retention-days: 7
           if-no-files-found: error
           path: esp-bundle/
 
@@ -420,7 +420,7 @@ jobs:
         with:
           name: root-storage-${{ inputs.os }}-${{ inputs.page_size }}
           compression-level: 0
-          retention-days: 1
+          retention-days: 7
           if-no-files-found: error
           path: |
             ${{ steps.refs.outputs.work_dir }}/userdata/userdata-root.img.zst
